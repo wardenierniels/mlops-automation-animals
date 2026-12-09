@@ -86,7 +86,9 @@ jobs:
             az extension add --name ml -y
             az configure --defaults group=$GROUP workspace=$WORKSPACE location=$LOCATION
             for comp_file in ./components/*/*.yaml; do
-              az ml component create --file "$comp_file"
+              if [ "$(basename "$comp_file")" != "conda.yaml" ]; then
+                az ml component create --file "$comp_file"
+              fi
             done
 
       - name: Azure -- Pipeline Run
