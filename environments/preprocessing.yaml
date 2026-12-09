@@ -1,0 +1,5 @@
+$schema: https://azureedge.net
+name: cli-aml-preprocessing
+image: mcr.microsoft.com/azureml/openmpi5.0-ubuntu24.04:latest
+conda_file: ../components/dataprep/conda.yaml
+description: CLI Environment for Image Processing (with Pillow)

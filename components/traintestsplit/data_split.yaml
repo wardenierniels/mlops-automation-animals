@@ -1,0 +1,28 @@
+$schema: https://azuremlschemas.azureedge.net/latest/commandComponent.schema.json
+name: cli_train_test_split
+display_name: CLI Train Test Split
+type: command
+inputs:
+  pandas_data:
+    type: uri_folder
+  cats_data:
+    type: uri_folder
+  dogs_data:
+    type: uri_folder
+  split_size:
+    type: integer
+    default: 20
+outputs:
+  training_data_output:
+    type: uri_folder
+  testing_data_output:
+    type: uri_folder
+code: ./code
+environment: azureml:cli-aml-preprocessing:1
+command: >-
+  python traintestsplit.py 
+  --animals pandas cats dogs 
+  --data ${{inputs.pandas_data}} ${{inputs.cats_data}} ${{inputs.dogs_data}} 
+  --training_data_output ${{outputs.training_data_output}} 
+  --testing_data_output ${{outputs.testing_data_output}} 
+  --split_size ${{inputs.split_size}}

@@ -1,0 +1,33 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: animals-api-deployment
+  labels:
+    app: animals-api
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: animals-api
+  template:
+    metadata:
+      labels:
+        app: animals-api
+    spec:
+      containers:
+        - name: animals-api
+          image: ghcr.io/wardenierniels/mlops-animals-api:latest
+          ports:
+            - containerPort: 8000
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: animals-api-service
+spec:
+  type: ClusterIP
+  selector:
+    app: animals-api
+  ports:
+    - port: 8000
+      targetPort: 8000

@@ -1,0 +1,5 @@
+$schema: https://azureedge.net
+name: cli-aml-training
+image: mcr.microsoft.com/azureml/openmpi5.0-ubuntu24.04:latest
+conda_file: ../components/training/conda.yaml
+description: CLI Environment for CNN Training with TensorFlow

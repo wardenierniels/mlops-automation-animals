@@ -1,0 +1,31 @@
+$schema: https://azuremlschemas.azureedge.net/latest/commandComponent.schema.json
+name: cli_train_cnn_model
+display_name: CLI Train Animal CNN Classifier
+type: command
+inputs:
+  training_data:
+    type: uri_folder
+  testing_data:
+    type: uri_folder
+  epochs:
+    type: integer
+    default: 15
+  batch_size:
+    type: integer
+    default: 32
+  learning_rate:
+    type: number
+    default: 0.001
+outputs:
+  model_output:
+    type: uri_folder
+code: ./code
+environment: azureml:cli-aml-training:1
+command: >-
+  python train.py 
+  --training_data ${{inputs.training_data}} 
+  --testing_data ${{inputs.testing_data}} 
+  --epochs ${{inputs.epochs}} 
+  --batch_size ${{inputs.batch_size}} 
+  --learning_rate ${{inputs.learning_rate}} 
+  --model_output ${{outputs.model_output}}

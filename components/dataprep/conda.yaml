@@ -1,0 +1,14 @@
+name: image-preprocessing
+channels:
+  - conda-forge
+dependencies:
+  - python=3.10
+  - numpy
+  - scipy
+  - scikit-learn
+  - pandas
+  - pip
+  - pip:
+    - mlflow
+    - azureml-mlflow
+    - Pillow

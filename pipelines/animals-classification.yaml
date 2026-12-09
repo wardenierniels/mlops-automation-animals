@@ -1,0 +1,72 @@
+$schema: https://azuremlschemas.azureedge.net/latest/pipelineJob.schema.json
+type: pipeline
+experiment_name: cli_end_to_end_animal_pipeline
+description: End-to-end MLOps pipeline defined in YAML via Azure CLI
+
+settings:
+  default_compute: azureml:cli-niels-machine
+
+inputs:
+  pandas_input:
+    type: uri_folder
+    path: azureml:pandas:1
+  cats_input:
+    type: uri_folder
+    path: azureml:cats:1
+  dogs_input:
+    type: uri_folder
+    path: azureml:dogs:1
+  split_size: 20
+  epochs: 15
+  batch_size: 32
+  learning_rate: 0.001
+
+jobs:
+  # STAP 1: Image Resizing (parallel)
+  prep_pandas:
+    type: command
+    component: azureml:cli_data_prep_image_resize:1
+    inputs:
+      data: ${{parent.inputs.pandas_input}}
+
+  prep_cats:
+    type: command
+    component: azureml:cli_data_prep_image_resize:1
+    inputs:
+      data: ${{parent.inputs.cats_input}}
+
+  prep_dogs:
+    type: command
+    component: azureml:cli_data_prep_image_resize:1
+    inputs:
+      data: ${{parent.inputs.dogs_input}}
+
+  # STAP 2: Train/Test Split (koppelt de 3 outputs uit Stap 1)
+  train_test_split:
+    type: command
+    component: azureml:cli_train_test_split:1
+    inputs:
+      pandas_data: ${{parent.jobs.prep_pandas.outputs.output_data}}
+      cats_data: ${{parent.jobs.prep_cats.outputs.output_data}}
+      dogs_data: ${{parent.jobs.prep_dogs.outputs.output_data}}
+      split_size: ${{parent.inputs.split_size}}
+
+  # STAP 3: CNN Training (koppelt train & test data uit Stap 2)
+  train_model:
+    type: command
+    component: azureml:cli_train_cnn_model:1
+    inputs:
+      training_data: ${{parent.jobs.train_test_split.outputs.training_data_output}}
+      testing_data: ${{parent.jobs.train_test_split.outputs.testing_data_output}}
+      epochs: ${{parent.inputs.epochs}}
+      batch_size: ${{parent.inputs.batch_size}}
+      learning_rate: ${{parent.inputs.learning_rate}}
+
+  # STAP 4: Model registreren in de Azure ML Model Registry
+  register_model:
+    type: command
+    component: azureml://registries/azureml/components/register_model/versions/0.0.15
+    inputs:
+      model_name: animal-cnn-cli-model
+      model_type: custom_model
+      model_path: ${{parent.jobs.train_model.outputs.model_output}}
