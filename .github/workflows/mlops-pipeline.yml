@@ -41,9 +41,9 @@ jobs:
           subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
 
       - name: Azure -- Create Compute (if missing)
-        uses: Azure/cli@v3
+        uses: Azure/cli@v2
         with:
-          azcliversion: 2.94.1
+          azcliversion: 2.84.0
           inlineScript: |
             az extension add --name ml -y
             az configure --defaults group=$GROUP workspace=$WORKSPACE location=$LOCATION
@@ -53,10 +53,10 @@ jobs:
               echo "Compute $COMPUTE_NAME already exists."
             fi
 
-       - name: Azure -- Start Compute (if not already running)
-        uses: Azure/cli@v3
+      - name: Azure -- Start Compute (if not already running)
+        uses: Azure/cli@v2
         with:
-          azcliversion: 2.94.1
+          azcliversion: 2.84.0
           inlineScript: |
             az extension add --name ml -y
             az configure --defaults group=$GROUP workspace=$WORKSPACE location=$LOCATION
@@ -68,9 +68,9 @@ jobs:
             fi
 
       - name: Azure -- Environment Setup
-        uses: Azure/cli@v3
+        uses: Azure/cli@v2
         with:
-          azcliversion: 2.94.1
+          azcliversion: 2.84.0
           inlineScript: |
             az extension add --name ml -y
             az configure --defaults group=$GROUP workspace=$WORKSPACE location=$LOCATION
@@ -79,9 +79,9 @@ jobs:
             done
 
       - name: Azure -- Component Setup
-        uses: Azure/cli@v3
+        uses: Azure/cli@v2
         with:
-          azcliversion: 2.94.1
+          azcliversion: 2.84.0
           inlineScript: |
             az extension add --name ml -y
             az configure --defaults group=$GROUP workspace=$WORKSPACE location=$LOCATION
@@ -90,21 +90,21 @@ jobs:
             done
 
       - name: Azure -- Pipeline Run
-        uses: Azure/cli@v3
+        uses: Azure/cli@v2
         with:
-          azcliversion: 2.94.1
+          azcliversion: 2.84.0
           inlineScript: |
             az extension add --name ml -y
             az configure --defaults group=$GROUP workspace=$WORKSPACE location=$LOCATION
             az ml job create --file ./pipelines/animals-classification.yaml \
               --name "animals-classification-${{ github.sha }}-${{ github.run_id }}" \
-              --stream    
+              --stream
 
       - name: Cleanup Compute
         if: always()
-        uses: Azure/cli@v3
+        uses: Azure/cli@v2
         with:
-          azcliversion: 2.94.1
+          azcliversion: 2.84.0
           inlineScript: |
             az extension add --name ml -y
             az configure --defaults group=$GROUP workspace=$WORKSPACE location=$LOCATION
@@ -113,8 +113,9 @@ jobs:
               az ml compute stop --name "$COMPUTE_NAME" --no-wait
             else
               echo "Compute stop not needed (state=$STATE)."
-            fi 
-       download:
+            fi
+
+  download:
     needs: azure-pipeline
     if: ${{ !failure() && !cancelled() }}
     runs-on: ubuntu-24.04
@@ -139,13 +140,14 @@ jobs:
           subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
 
       - name: Azure -- Download Model
-        uses: Azure/cli@v3
+        uses: Azure/cli@v2
         with:
-          azcliversion: 2.94.1
+          azcliversion: 2.84.0
           inlineScript: |
             az extension add --name ml -y
             az configure --defaults group=$GROUP workspace=$WORKSPACE location=$LOCATION
             az ml model download --name animal-cnn-cli-model --version "$MODEL_VERSION" --download-path ./inference
+
       - name: Docker -- Upload API code from Inference
         uses: actions/upload-artifact@v4
         with:
@@ -178,7 +180,7 @@ jobs:
           registry: ghcr.io
           username: ${{ github.repository_owner }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      
+
       - name: Docker -- Download API Code for Inference
         uses: actions/download-artifact@v4
         with:
